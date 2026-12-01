@@ -71,8 +71,8 @@ fun HomeScreen(
         )
 
         DriverCard(
-            name = homeViewModel.driverName,
-            rating = homeViewModel.driverRating,
+            name = homeViewModel.driverState.name,
+            rating = homeViewModel.driverState.rating,
             licenseStatus = "Permisos al día"
         )
 
@@ -82,7 +82,7 @@ fun HomeScreen(
 
         InfoCard(
             title = "Tarifa estimada",
-            content = homeViewModel.estimatedFare
+            content = "${homeViewModel.fareState.finalFare} COP"
         )
 
         Spacer(

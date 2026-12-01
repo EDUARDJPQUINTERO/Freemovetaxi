@@ -2,6 +2,7 @@ package com.example.freemovetaxi.viewmodels
 
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
+import com.example.freemovetaxi.usecases.RegisterUseCase
 
 class RegisterViewModel : ViewModel() {
 
@@ -14,6 +15,8 @@ class RegisterViewModel : ViewModel() {
     var phone by mutableStateOf("")
         private set
 
+    private val registerUseCase =
+        RegisterUseCase()
     fun updateName(value: String) {
         name = value
     }
@@ -28,7 +31,13 @@ class RegisterViewModel : ViewModel() {
 
     fun register(): Boolean {
 
-        return name.isNotBlank()
+        return registerUseCase.execute(
+            name,
+            email,
+            phone
+        )
+
     }
+
 }
 

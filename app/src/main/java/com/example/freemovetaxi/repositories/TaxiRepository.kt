@@ -1,20 +1,39 @@
-package com.example.freemovetaxi.data.repositories
+package com.example.freemovetaxi.repositories
 
-class TaxiRepository {
+import com.example.freemovetaxi.data.network.AuthService
+import com.example.freemovetaxi.data.network.FirestoreService
 
-    fun login() {
+class TaxiRepository(
+
+    private val authService: AuthService =
+        AuthService(),
+
+    private val firestoreService: FirestoreService =
+        FirestoreService()
+
+) {
+
+    fun login(
+        email: String,
+        password: String
+    ): Boolean {
+
+        return authService.login(
+            email,
+            password
+        )
 
     }
 
-    fun register() {
+    fun register(
+        name: String,
+        email: String,
+        phone: String
+    ): Boolean {
 
-    }
-
-    fun requestTaxi() {
-
-    }
-
-    fun getDrivers() {
+        return name.isNotBlank()
+                && email.isNotBlank()
+                && phone.isNotBlank()
 
     }
 

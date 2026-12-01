@@ -2,7 +2,7 @@ package com.example.freemovetaxi.data.models
 
 data class DriverModel(
 
-    val id: String = "",
+    val uid: String = "",
 
     val name: String = "",
 
@@ -10,6 +10,11 @@ data class DriverModel(
 
     val rating: Double = 0.0,
 
-    val vehicle: VehicleModel = VehicleModel()
+    val active: Boolean = true,
+
+    val documentsUpdated: Boolean = true,
+
+    val vehicle: VehicleModel =
+        VehicleModel()
 
 )

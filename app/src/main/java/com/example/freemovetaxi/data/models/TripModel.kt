@@ -6,9 +6,9 @@ data class TripModel(
 
     val id: String = "",
 
-    val passengerId: String = "",
+    val passengerUid: String = "",
 
-    val driverId: String = "",
+    val driverUid: String = "",
 
     val origin: String = "",
 
@@ -16,6 +16,7 @@ data class TripModel(
 
     val estimatedFare: Double = 0.0,
 
-    val status: TripStatus = TripStatus.PENDING
+    val tripStatus: TripStatus =
+        TripStatus.PENDING
 
 )

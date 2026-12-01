@@ -4,7 +4,7 @@ import com.example.freemovetaxi.data.enums.UserType
 
 data class UserModel(
 
-    val id: String = "",
+    val uid: String = "",
 
     val name: String = "",
 
@@ -12,6 +12,7 @@ data class UserModel(
 
     val phone: String = "",
 
-    val userType: UserType = UserType.PASSENGER
+    val userType: UserType =
+        UserType.PASSENGER
 
 )

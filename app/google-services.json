@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "234801512257",
+    "project_id": "freemovetaxi",
+    "storage_bucket": "freemovetaxi.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:234801512257:android:de3abf212ca9737accebc0",
+        "android_client_info": {
+          "package_name": "com.example.freemovetaxi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCoj5752AQItz_6h-QesT_jxH3tr4BIQlA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
