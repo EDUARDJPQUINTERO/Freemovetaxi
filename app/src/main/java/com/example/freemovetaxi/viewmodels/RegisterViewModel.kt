@@ -2,7 +2,9 @@ package com.example.freemovetaxi.viewmodels
 
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
+
 import com.example.freemovetaxi.usecases.RegisterUseCase
+import com.example.freemovetaxi.viewmodels.states.AuthUiState
 
 class RegisterViewModel : ViewModel() {
 
@@ -17,27 +19,44 @@ class RegisterViewModel : ViewModel() {
 
     private val registerUseCase =
         RegisterUseCase()
-    fun updateName(value: String) {
+
+    var authState by mutableStateOf(
+        AuthUiState()
+    )
+        private set
+
+    fun updateName(
+        value: String
+    ) {
         name = value
     }
 
-    fun updateEmail(value: String) {
+    fun updateEmail(
+        value: String
+    ) {
         email = value
     }
 
-    fun updatePhone(value: String) {
+    fun updatePhone(
+        value: String
+    ) {
         phone = value
     }
 
-    fun register(): Boolean {
+    fun register() {
 
-        return registerUseCase.execute(
-            name,
-            email,
-            phone
-        )
+        val success =
+            registerUseCase.execute(
+                name,
+                email,
+                phone
+            )
+
+        authState =
+            authState.copy(
+                isAuthenticated = success
+            )
 
     }
 
 }
-

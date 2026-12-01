@@ -1,28 +1,23 @@
 package com.example.freemovetaxi.usecases
 
-class TripManagerUseCase {
+import com.example.freemovetaxi.data.models.TripModel
+import com.example.freemovetaxi.repositories.TripRepository
 
-    fun requestTrip(): String {
+class TripManagerUseCase(
 
-        return "Trip Requested"
+    private val repository:
+    TripRepository =
+        TripRepository()
 
-    }
+) {
 
-    fun startTrip(): String {
+    fun requestTrip(
+        trip: TripModel
+    ) {
 
-        return "Trip Started"
-
-    }
-
-    fun finishTrip(): String {
-
-        return "Trip Completed"
-
-    }
-
-    fun cancelTrip(): String {
-
-        return "Trip Cancelled"
+        repository.createTrip(
+            trip
+        )
 
     }
 

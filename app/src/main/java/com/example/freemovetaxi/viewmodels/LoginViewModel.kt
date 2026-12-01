@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.example.freemovetaxi.usecases.LoginUseCase
+import com.example.freemovetaxi.viewmodels.states.AuthUiState
 
 class LoginViewModel : ViewModel() {
 
@@ -14,26 +15,39 @@ class LoginViewModel : ViewModel() {
     var password by mutableStateOf("")
         private set
 
-    fun updateEmail(value: String) {
+    private val loginUseCase =
+        LoginUseCase()
+
+    var authState by mutableStateOf(
+        AuthUiState()
+    )
+        private set
+
+    fun updateEmail(
+        value: String
+    ) {
         email = value
     }
 
-    fun updatePassword(value: String) {
+    fun updatePassword(
+        value: String
+    ) {
         password = value
     }
-    private val loginUseCase =
-        LoginUseCase()
-    var loginState by mutableStateOf(
-        false
-    )
-        private set
+
     fun login() {
 
-        loginState =
+        val success =
             loginUseCase.execute(
                 email,
                 password
             )
 
+        authState =
+            authState.copy(
+                isAuthenticated = success
+            )
+
     }
+
 }

@@ -10,6 +10,8 @@ data class TripUiState(
 
     val driverAssigned: Boolean = false,
 
+    val driverName: String = "",
+
     val isLoading: Boolean = false
 
 )

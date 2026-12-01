@@ -9,11 +9,14 @@ import androidx.lifecycle.ViewModel
 import com.example.freemovetaxi.usecases.ApplySurchargeUseCase
 import com.example.freemovetaxi.usecases.AssignDriverUseCase
 import com.example.freemovetaxi.usecases.CalculateFareUseCase
+import com.example.freemovetaxi.usecases.CalculateRouteUseCase
 import com.example.freemovetaxi.usecases.TripManagerUseCase
+import com.example.freemovetaxi.viewmodels.states.CurrentTripUiState
 
 import com.example.freemovetaxi.viewmodels.states.DriverUiState
 import com.example.freemovetaxi.viewmodels.states.FareUiState
 import com.example.freemovetaxi.viewmodels.states.TripUiState
+import com.example.freemovetaxi.viewmodels.states.MapUiState
 
 class HomeViewModel : ViewModel() {
 
@@ -28,6 +31,8 @@ class HomeViewModel : ViewModel() {
 
     private val tripManagerUseCase =
         TripManagerUseCase()
+    private val routeUseCase =
+        CalculateRouteUseCase()
     var tripState by mutableStateOf(
         TripUiState()
     )
@@ -42,7 +47,15 @@ class HomeViewModel : ViewModel() {
         FareUiState()
     )
         private set
+    var mapState by mutableStateOf(
+        MapUiState()
+    )
+        private set
 
+    var currentTrip by mutableStateOf(
+        CurrentTripUiState()
+    )
+        private set
     init {
 
         calculateTrip()
@@ -55,12 +68,20 @@ class HomeViewModel : ViewModel() {
 
     fun requestTrip() {
 
-        val status =
-            tripManagerUseCase.requestTrip()
+        currentTrip =
 
-        tripState =
-            tripState.copy(
-                status = status
+            CurrentTripUiState(
+
+                tripId = "TRIP001",
+
+                driverName =
+                    driverState.name,
+
+                fare =
+                    fareState.finalFare,
+
+                status = "Requested"
+
             )
 
     }
@@ -68,35 +89,91 @@ class HomeViewModel : ViewModel() {
     fun loadDriver() {
 
         driverState =
+
             DriverUiState(
+
+                uid = "DRIVER001",
+
                 name = "Carlos Rodríguez",
+
                 rating = 4.9,
-                available = true
+
+                available = true,
+
+                licenseStatus = "Permisos al día",
+
+                vehicle = "Hyundai Grand i10"
+
             )
 
     }
 
     fun calculateTrip() {
 
+        val distance =
+
+            routeUseCase.execute(
+
+                originLat = 4.60971,
+                originLng = -74.08175,
+
+                destinationLat = 4.710989,
+                destinationLng = -74.072092
+
+            )
+
         val baseFare =
+
             calculateFareUseCase.execute(
-                distanceMeters = 3000.0,
+
+                distanceMeters = distance,
+
                 waitingSeconds = 60.0
+
             )
 
         val finalFare =
+
             surchargeUseCase.execute(
+
                 baseFare = baseFare,
+
                 airport = false,
+
                 night = true,
+
                 doorToDoor = false
+
             )
 
         fareState =
-            fareState.copy(
+
+            FareUiState(
+
+                distanceMeters = distance,
+
                 baseFare = baseFare,
+
                 finalFare = finalFare,
+
                 nightSurcharge = true
+
+            )
+
+    }
+
+    fun calculateDistance() {
+
+        val meters =
+
+            routeUseCase.execute(
+
+                4.60971,
+                -74.08175,
+
+                4.710989,
+                -74.072092
+
             )
 
     }

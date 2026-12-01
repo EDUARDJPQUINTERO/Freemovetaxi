@@ -14,21 +14,33 @@ import com.example.freemovetaxi.views.theme.TaxiYellow
 
 @Composable
 fun DriverCard(
+
     name: String,
+
     rating: Double,
-    licenseStatus: String
+
+    licenseStatus: String,
+
+    vehicle: String
+
 ) {
 
     Card(
+
         modifier = Modifier.fillMaxWidth(),
 
         colors = CardDefaults.cardColors(
             containerColor = TaxiYellow
         )
+
     ) {
 
         Column(
-            modifier = Modifier.padding(16.dp)
+
+            modifier = Modifier.padding(
+                16.dp
+            )
+
         ) {
 
             Text(
@@ -36,14 +48,26 @@ fun DriverCard(
             )
 
             Spacer(
-                modifier = Modifier.height(6.dp)
+                modifier = Modifier.height(
+                    6.dp
+                )
             )
 
-            Text(name)
+            Text(
+                text = name
+            )
 
-            Text("★ $rating")
+            Text(
+                text = "★ $rating"
+            )
 
-            Text(licenseStatus)
+            Text(
+                text = licenseStatus
+            )
+
+            Text(
+                text = vehicle
+            )
 
         }
 

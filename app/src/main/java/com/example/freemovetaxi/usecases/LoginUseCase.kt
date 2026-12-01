@@ -1,11 +1,12 @@
 package com.example.freemovetaxi.usecases
 
-import com.example.freemovetaxi.repositories.TaxiRepository
+import com.example.freemovetaxi.repositories.AuthRepository
 
 class LoginUseCase(
 
-    private val repository: TaxiRepository =
-        TaxiRepository()
+    private val repository:
+    AuthRepository =
+        AuthRepository()
 
 ) {
 

@@ -21,9 +21,9 @@ import com.example.freemovetaxi.navigation.Routes
 import com.example.freemovetaxi.viewmodels.HomeViewModel
 
 import com.example.freemovetaxi.views.components.DriverCard
-import com.example.freemovetaxi.views.components.FakeMapCard
 import com.example.freemovetaxi.views.components.InfoCard
 import com.example.freemovetaxi.views.components.TaxiButton
+import com.example.freemovetaxi.views.components.RealMapCard
 
 import com.example.freemovetaxi.views.theme.TaxiBlack
 
@@ -64,16 +64,34 @@ fun HomeScreen(
             modifier = Modifier.height(12.dp)
         )
 
-        FakeMapCard()
+        RealMapCard(
+
+            latitude =
+                homeViewModel.mapState.latitude,
+
+            longitude =
+                homeViewModel.mapState.longitude
+
+        )
 
         Spacer(
             modifier = Modifier.height(12.dp)
         )
 
         DriverCard(
-            name = homeViewModel.driverState.name,
-            rating = homeViewModel.driverState.rating,
-            licenseStatus = "Permisos al día"
+
+            name =
+                homeViewModel.driverState.name,
+
+            rating =
+                homeViewModel.driverState.rating,
+
+            licenseStatus =
+                homeViewModel.driverState.licenseStatus,
+
+            vehicle =
+                homeViewModel.driverState.vehicle
+
         )
 
         Spacer(
@@ -82,8 +100,32 @@ fun HomeScreen(
 
         InfoCard(
             title = "Tarifa estimada",
-            content = "${homeViewModel.fareState.finalFare} COP"
+
+            content =
+                "${homeViewModel.fareState.finalFare} COP\n" +
+                        "${homeViewModel.fareState.distanceMeters.toInt()} m"
         )
+        if (
+            homeViewModel.currentTrip.tripId
+                .isNotEmpty()
+        ) {
+
+            InfoCard(
+
+                title = "Viaje Actual",
+
+                content =
+                    """
+            ID:
+            ${homeViewModel.currentTrip.tripId}
+
+            Estado:
+            ${homeViewModel.currentTrip.status}
+            """.trimIndent()
+
+            )
+
+        }
 
         Spacer(
             modifier = Modifier.height(12.dp)

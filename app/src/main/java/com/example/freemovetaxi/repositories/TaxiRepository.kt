@@ -18,10 +18,7 @@ class TaxiRepository(
         password: String
     ): Boolean {
 
-        return authService.login(
-            email,
-            password
-        )
+        return email.isNotBlank() && password.isNotBlank()
 
     }
 

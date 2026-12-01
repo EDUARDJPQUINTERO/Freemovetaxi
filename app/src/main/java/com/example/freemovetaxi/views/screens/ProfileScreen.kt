@@ -1,27 +1,33 @@
 package com.example.freemovetaxi.views.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 
-import androidx.compose.material3.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 
 import androidx.compose.runtime.Composable
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-import androidx.navigation.NavController
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.freemovetaxi.viewmodels.ProfileViewModel
-import androidx.compose.foundation.background
 
+import androidx.navigation.NavController
+
+import com.example.freemovetaxi.viewmodels.ProfileViewModel
 import com.example.freemovetaxi.views.theme.TaxiBackground
 import com.example.freemovetaxi.views.theme.TaxiYellow
-import androidx.compose.material3.CardDefaults
+
 @Composable
 fun ProfileScreen(
     navController: NavController
 ) {
+
     val profileViewModel: ProfileViewModel = viewModel()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -51,27 +57,53 @@ fun ProfileScreen(
             ) {
 
                 Text(
-                    text = "Nombre: ${profileViewModel.driverName}"
+                    text =
+                        "Nombre: ${
+                            profileViewModel
+                                .profileState
+                                .name
+                        }"
+                )
+
+                Spacer(
+                    modifier = Modifier.height(6.dp)
                 )
 
                 Text(
-                    text = "Calificación: ${profileViewModel.rating} ★"
+                    text = "Calificación: ${profileViewModel.profileState.rating} ★"
+                )
+
+                Spacer(
+                    modifier = Modifier.height(6.dp)
                 )
 
                 Text(
-                    text = "Licencia: ${profileViewModel.licenseStatus}"
+                    text = "Licencia: ${profileViewModel.profileState.licenseStatus}"
+                )
+
+                Spacer(
+                    modifier = Modifier.height(6.dp)
                 )
 
                 Text(
-                    text = "Permisos: ${profileViewModel.permissions}"
+                    text = "Permisos: ${profileViewModel.profileState.permissions}"
+                )
+
+                Spacer(
+                    modifier = Modifier.height(6.dp)
                 )
 
                 Text(
-                    text = "Vehículo: ${profileViewModel.vehicle}"
+                    text =
+                        "Vehículo: ${profileViewModel.profileState.vehicle}"
+                )
+
+                Spacer(
+                    modifier = Modifier.height(6.dp)
                 )
 
                 Text(
-                    text = "Placa: ${profileViewModel.plate}"
+                    text = "Placa: ${profileViewModel.profileState.plate}"
                 )
 
             }
@@ -83,54 +115,57 @@ fun ProfileScreen(
         )
 
         Text(
-            text = "Historial de viajes"
+            text = "Historial de viajes",
+            style = MaterialTheme.typography.titleMedium
         )
 
         Spacer(
-            modifier = Modifier.height(10.dp)
+            modifier = Modifier.height(12.dp)
         )
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
+        profileViewModel.tripHistory.forEach {
 
-            colors = CardDefaults.cardColors(
-                containerColor = TaxiYellow
-            )
-        ) {
+                trip ->
 
-            Column(
-                modifier = Modifier.padding(16.dp)
+            Card(
+
+                modifier =
+                    Modifier.fillMaxWidth(),
+
+                colors =
+                    CardDefaults.cardColors(
+                        containerColor =
+                            TaxiYellow
+                    )
+
             ) {
 
-                Text("Centro → Chapinero")
+                Column(
 
-                Text("$14.000")
+                    modifier =
+                        Modifier.padding(
+                            16.dp
+                        )
+
+                ) {
+
+                    Text(
+                        text = trip.route
+                    )
+
+                    Text(
+                        text = trip.fare
+                    )
+
+                }
 
             }
 
-        }
-
-        Spacer(
-            modifier = Modifier.height(10.dp)
-        )
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-
-            colors = CardDefaults.cardColors(
-                containerColor = TaxiYellow
+            Spacer(
+                modifier = Modifier.height(
+                    10.dp
+                )
             )
-        ){
-
-            Column(
-                modifier = Modifier.padding(16.dp)
-            ) {
-
-                Text("Centro → Aeropuerto")
-
-                Text("$25.000")
-
-            }
 
         }
 

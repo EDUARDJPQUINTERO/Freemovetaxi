@@ -14,6 +14,8 @@ data class TripModel(
 
     val destination: String = "",
 
+    val distanceMeters: Double = 0.0,
+
     val estimatedFare: Double = 0.0,
 
     val tripStatus: TripStatus =

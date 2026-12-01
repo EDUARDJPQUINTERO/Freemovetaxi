@@ -148,7 +148,9 @@ fun LoginScreen(
             text = "Ingresar"
         ) {
 
-            if (loginViewModel.login()) {
+            loginViewModel.login()
+
+            if(loginViewModel.authState.isAuthenticated){
 
                 navController.navigate(
                     Routes.HOME

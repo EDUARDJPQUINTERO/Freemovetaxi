@@ -214,7 +214,11 @@ fun RegisterScreen(
             text = "Registrarse"
         ) {
 
-            if (registerViewModel.register()) {
+            registerViewModel.register()
+
+            if (
+                registerViewModel.authState.isAuthenticated
+            ) {
 
                 navController.navigate(
                     Routes.HOME

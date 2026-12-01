@@ -39,74 +39,90 @@ fun ChatScreen(
         )
 
         Spacer(
-            modifier = Modifier.height(20.dp)
+            modifier = Modifier.height(16.dp)
         )
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
+        chatViewModel.chatState.messages.forEach {
 
-            colors = CardDefaults.cardColors(
-                containerColor = TaxiYellow
-            )
-        ) {
+                message ->
 
-            Column(
-                modifier = Modifier.padding(16.dp)
+            Card(
+
+                modifier = Modifier.fillMaxWidth(),
+
+                colors = CardDefaults.cardColors(
+                    containerColor = TaxiYellow
+                )
+
             ) {
 
-                Text(
-                    text = "Conductor:"
-                )
+                Column(
 
-                Text(
-                    text = "Hola, voy en camino."
-                )
+                    modifier = Modifier.padding(
+                        16.dp
+                    )
+
+                ) {
+
+                    Text(
+
+                        text =
+
+                            if (
+                                message.senderId ==
+                                "USER001"
+                            )
+
+                                "Pasajero"
+
+                            else
+
+                                "Conductor"
+
+                    )
+
+                    Spacer(
+                        modifier = Modifier.height(
+                            4.dp
+                        )
+                    )
+
+                    Text(
+                        text = message.message
+                    )
+
+                }
 
             }
 
-        }
-
-        Spacer(
-            modifier = Modifier.height(10.dp)
-        )
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-
-            colors = CardDefaults.cardColors(
-                containerColor = TaxiYellow
+            Spacer(
+                modifier = Modifier.height(
+                    8.dp
+                )
             )
-        ) {
-
-            Column(
-                modifier = Modifier.padding(16.dp)
-            ) {
-
-                Text(
-                    text = "Pasajero:"
-                )
-
-                Text(
-                    text = "Perfecto, aquí te espero."
-                )
-
-            }
 
         }
-
-        Spacer(
-            modifier = Modifier.weight(1f)
-        )
 
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
-            value = chatViewModel.message,
+
+            value =
+                chatViewModel.chatState.currentMessage,
+
             onValueChange = {
+
                 chatViewModel.updateMessage(it)
+
             },
+
             label = {
-                Text("Escribe un mensaje")
+
+                Text(
+                    "Escribe un mensaje"
+                )
+
             }
+
         )
 
         Spacer(

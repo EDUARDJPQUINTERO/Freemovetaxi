@@ -21,6 +21,10 @@ import androidx.compose.ui.res.painterResource
 import com.example.freemovetaxi.views.theme.TaxiBackground
 import androidx.compose.foundation.background
 import com.example.freemovetaxi.R
+import com.example.freemovetaxi.usecases.HasSessionUseCase
+
+private val hasSessionUseCase =
+    HasSessionUseCase()
 @Composable
 fun SplashScreen(
     navController: NavController

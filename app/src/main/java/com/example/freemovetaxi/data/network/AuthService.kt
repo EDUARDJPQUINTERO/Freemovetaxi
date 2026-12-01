@@ -17,4 +17,13 @@ class AuthService {
 
     }
 
+    fun currentUser() =
+        auth.currentUser
+
+    fun logout() {
+
+        auth.signOut()
+
+    }
+
 }

@@ -1,13 +1,6 @@
 package com.example.freemovetaxi.usecases
 
-import com.example.freemovetaxi.repositories.TaxiRepository
-
-class RegisterUseCase(
-
-    private val repository: TaxiRepository =
-        TaxiRepository()
-
-) {
+class RegisterUseCase {
 
     fun execute(
         name: String,
@@ -15,11 +8,9 @@ class RegisterUseCase(
         phone: String
     ): Boolean {
 
-        return repository.register(
-            name,
-            email,
-            phone
-        )
+        return name.isNotBlank()
+                && email.isNotBlank()
+                && phone.isNotBlank()
 
     }
 
