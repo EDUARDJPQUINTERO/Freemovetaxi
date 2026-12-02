@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 
@@ -13,6 +14,7 @@ import androidx.compose.runtime.*
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -38,7 +40,29 @@ fun LoginScreen(
     var isDriver by remember {
         mutableStateOf(false)
     }
+    LaunchedEffect(
+        loginViewModel.authState.isAuthenticated
+    ) {
 
+        if (
+            loginViewModel.authState.isAuthenticated
+        ) {
+
+            navController.navigate(
+                Routes.HOME
+            ) {
+
+                popUpTo(
+                    Routes.LOGIN
+                ) {
+                    inclusive = true
+                }
+
+            }
+
+        }
+
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -127,17 +151,28 @@ fun LoginScreen(
         )
 
         OutlinedTextField(
+
             modifier = Modifier.fillMaxWidth(),
 
             value = loginViewModel.password,
 
             onValueChange = {
+
                 loginViewModel.updatePassword(it)
+
             },
 
             label = {
-                Text("Contraseña")
-            }
+
+                Text(
+                    "Contraseña"
+                )
+
+            },
+
+            visualTransformation =
+                PasswordVisualTransformation()
+
         )
 
         Spacer(
@@ -159,7 +194,18 @@ fun LoginScreen(
             }
 
         }
+        loginViewModel.authState.error?.let {
 
+            Spacer(
+                modifier = Modifier.height(12.dp)
+            )
+
+            Text(
+                text = it,
+                color = MaterialTheme.colorScheme.error
+            )
+
+        }
         Spacer(
             modifier = Modifier.height(10.dp)
         )

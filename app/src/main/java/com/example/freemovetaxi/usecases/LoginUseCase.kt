@@ -11,13 +11,22 @@ class LoginUseCase(
 ) {
 
     fun execute(
-        email: String,
-        password: String
-    ): Boolean {
 
-        return repository.login(
+        email: String,
+
+        password: String,
+
+        onResult: (Boolean) -> Unit
+
+    ) {
+
+        repository.login(
+
             email,
-            password
+            password,
+
+            onResult
+
         )
 
     }

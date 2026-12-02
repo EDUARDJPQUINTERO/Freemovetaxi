@@ -34,10 +34,36 @@ fun SplashScreen(
 
         delay(2000)
 
-        navController.navigate(Routes.LOGIN) {
+        val hasSession =
 
-            popUpTo(Routes.SPLASH) {
-                inclusive = true
+            hasSessionUseCase.execute()
+
+        if (hasSession) {
+
+            navController.navigate(
+                Routes.HOME
+            ) {
+
+                popUpTo(
+                    Routes.SPLASH
+                ) {
+                    inclusive = true
+                }
+
+            }
+
+        } else {
+
+            navController.navigate(
+                Routes.LOGIN
+            ) {
+
+                popUpTo(
+                    Routes.SPLASH
+                ) {
+                    inclusive = true
+                }
+
             }
 
         }

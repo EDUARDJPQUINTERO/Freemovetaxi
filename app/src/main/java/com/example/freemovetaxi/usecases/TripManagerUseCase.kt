@@ -13,11 +13,13 @@ class TripManagerUseCase(
 
     fun requestTrip(
         trip: TripModel
-    ) {
+    ): String {
 
         repository.createTrip(
             trip
         )
+
+        return "Requested"
 
     }
 

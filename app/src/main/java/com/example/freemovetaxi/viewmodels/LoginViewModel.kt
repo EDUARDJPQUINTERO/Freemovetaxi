@@ -37,16 +37,23 @@ class LoginViewModel : ViewModel() {
 
     fun login() {
 
-        val success =
-            loginUseCase.execute(
-                email,
-                password
-            )
+        loginUseCase.execute(
 
-        authState =
-            authState.copy(
-                isAuthenticated = success
-            )
+            email,
+            password
+
+        ) {
+
+            authState =
+
+                authState.copy(
+
+                    isAuthenticated =
+                        it
+
+                )
+
+        }
 
     }
 

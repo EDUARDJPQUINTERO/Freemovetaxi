@@ -1,6 +1,7 @@
 package com.example.freemovetaxi.data.network
 
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
 
 class AuthService {
 
@@ -9,21 +10,39 @@ class AuthService {
 
     fun login(
         email: String,
-        password: String
-    ): Boolean {
-
-        return email.isNotBlank() &&
-                password.isNotBlank()
-
+        password: String,
+        onResult: (Boolean) -> Unit
+    ) {
+        auth.signInWithEmailAndPassword(
+            email,
+            password
+        ).addOnCompleteListener {
+            onResult(
+                it.isSuccessful
+            )
+        }
     }
 
-    fun currentUser() =
-        auth.currentUser
+    fun register(
+        email: String,
+        password: String,
+        onResult: (Boolean) -> Unit
+    ) {
+        auth.createUserWithEmailAndPassword(
+            email,
+            password
+        ).addOnCompleteListener {
+            onResult(
+                it.isSuccessful
+            )
+        }
+    }
+
+    fun currentUser(): FirebaseUser? {
+        return auth.currentUser
+    }
 
     fun logout() {
-
         auth.signOut()
-
     }
-
 }

@@ -1,16 +1,34 @@
 package com.example.freemovetaxi.usecases
 
-class RegisterUseCase {
+import com.example.freemovetaxi.repositories.AuthRepository
+
+class RegisterUseCase(
+
+    private val repository:
+    AuthRepository =
+        AuthRepository()
+
+) {
 
     fun execute(
-        name: String,
-        email: String,
-        phone: String
-    ): Boolean {
 
-        return name.isNotBlank()
-                && email.isNotBlank()
-                && phone.isNotBlank()
+        email: String,
+
+        password: String,
+
+        onResult: (Boolean) -> Unit
+
+    ) {
+
+        repository.register(
+
+            email,
+
+            password,
+
+            onResult
+
+        )
 
     }
 

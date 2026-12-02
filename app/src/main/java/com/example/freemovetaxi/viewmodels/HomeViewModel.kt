@@ -5,11 +5,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 import androidx.lifecycle.ViewModel
+import com.example.freemovetaxi.data.models.TripModel
 
 import com.example.freemovetaxi.usecases.ApplySurchargeUseCase
 import com.example.freemovetaxi.usecases.AssignDriverUseCase
 import com.example.freemovetaxi.usecases.CalculateFareUseCase
 import com.example.freemovetaxi.usecases.CalculateRouteUseCase
+import com.example.freemovetaxi.usecases.NotificationUseCase
 import com.example.freemovetaxi.usecases.TripManagerUseCase
 import com.example.freemovetaxi.viewmodels.states.CurrentTripUiState
 
@@ -17,6 +19,7 @@ import com.example.freemovetaxi.viewmodels.states.DriverUiState
 import com.example.freemovetaxi.viewmodels.states.FareUiState
 import com.example.freemovetaxi.viewmodels.states.TripUiState
 import com.example.freemovetaxi.viewmodels.states.MapUiState
+import com.example.freemovetaxi.viewmodels.states.NotificationUiState
 
 class HomeViewModel : ViewModel() {
 
@@ -33,6 +36,12 @@ class HomeViewModel : ViewModel() {
         TripManagerUseCase()
     private val routeUseCase =
         CalculateRouteUseCase()
+    private val notificationUseCase =
+        NotificationUseCase()
+    var notificationState by mutableStateOf(
+        NotificationUiState()
+    )
+        private set
     var tripState by mutableStateOf(
         TripUiState()
     )
@@ -58,21 +67,57 @@ class HomeViewModel : ViewModel() {
         private set
     init {
 
+        loadDriver()
+
         calculateTrip()
 
         requestTrip()
 
-        loadDriver()
 
     }
 
     fun requestTrip() {
+        val tripId =
+
+            "TRIP${
+                System.currentTimeMillis()
+            }"
+        val status =
+
+            tripManagerUseCase
+                .requestTrip(
+
+                    TripModel(
+
+                        id = tripId,
+
+                        driverUid =
+                            driverState.uid,
+
+                        estimatedFare =
+                            fareState.finalFare.toDouble()
+
+                    )
+
+                )
+
+        notificationState =
+
+            NotificationUiState(
+
+                title = "Viaje",
+
+                message =
+                    notificationUseCase
+                        .tripRequested()
+
+            )
 
         currentTrip =
 
             CurrentTripUiState(
 
-                tripId = "TRIP001",
+                tripId = tripId,
 
                 driverName =
                     driverState.name,
@@ -80,7 +125,7 @@ class HomeViewModel : ViewModel() {
                 fare =
                     fareState.finalFare,
 
-                status = "Requested"
+                status = status
 
             )
 
@@ -162,19 +207,17 @@ class HomeViewModel : ViewModel() {
 
     }
 
-    fun calculateDistance() {
+    fun calculateDistance(): Double {
 
-        val meters =
+        return routeUseCase.execute(
 
-            routeUseCase.execute(
+            4.60971,
+            -74.08175,
 
-                4.60971,
-                -74.08175,
+            4.710989,
+            -74.072092
 
-                4.710989,
-                -74.072092
-
-            )
+        )
 
     }
 

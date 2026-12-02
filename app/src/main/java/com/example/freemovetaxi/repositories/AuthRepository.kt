@@ -11,27 +11,55 @@ class AuthRepository(
 ) {
 
     fun login(
-        email: String,
-        password: String
-    ): Boolean {
 
-        return authService.login(
+        email: String,
+
+        password: String,
+
+        onResult: (Boolean) -> Unit
+
+    ) {
+
+        authService.login(
+
             email,
-            password
+            password,
+
+            onResult
+
         )
 
     }
 
-    fun logout() {
+    fun register(
 
-        authService.logout()
+        email: String,
+
+        password: String,
+
+        onResult: (Boolean) -> Unit
+
+    ) {
+
+        authService.register(
+
+            email,
+
+            password,
+
+            onResult
+
+        )
 
     }
 
-    fun hasSession(): Boolean {
+    fun hasSession() =
 
-        return authService
-            .currentUser() != null
+        authService.currentUser() != null
+
+    fun logout() {
+
+        authService.logout()
 
     }
 
