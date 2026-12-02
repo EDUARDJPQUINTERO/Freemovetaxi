@@ -185,13 +185,7 @@ fun LoginScreen(
 
             loginViewModel.login()
 
-            if(loginViewModel.authState.isAuthenticated){
 
-                navController.navigate(
-                    Routes.HOME
-                )
-
-            }
 
         }
         loginViewModel.authState.error?.let {

@@ -3,6 +3,8 @@ package com.example.freemovetaxi.views.screens
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -61,9 +63,9 @@ fun RegisterScreen(
                 .isAuthenticated
         ) {
 
-            navController.navigate(
-                Routes.HOME
-            )
+            navController.navigate(Routes.HOME) {
+                popUpTo(Routes.LOGIN) { inclusive = true }
+            }
 
         }
 
@@ -72,6 +74,7 @@ fun RegisterScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(TaxiBackground)
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
 
         verticalArrangement = Arrangement.Center
@@ -268,18 +271,7 @@ fun RegisterScreen(
             registerViewModel.register()
 
         }
-        registerViewModel.authState.error?.let {
 
-            Spacer(
-                modifier = Modifier.height(12.dp)
-            )
-
-            Text(
-                text = it,
-                color = MaterialTheme.colorScheme.error
-            )
-
-        }
 
     }
 

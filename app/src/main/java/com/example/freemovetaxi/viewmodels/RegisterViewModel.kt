@@ -6,6 +6,10 @@ import androidx.lifecycle.ViewModel
 import android.util.Patterns
 import com.example.freemovetaxi.usecases.RegisterUseCase
 import com.example.freemovetaxi.viewmodels.states.AuthUiState
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 
 class RegisterViewModel : ViewModel() {
 
@@ -54,57 +58,32 @@ class RegisterViewModel : ViewModel() {
     }
 
     fun register() {
+        if (authState.isLoading) return
 
-        if (
-            email.isBlank()
-        ) {
-
-            authState =
-                authState.copy(
-                    error =
-                        "Debe ingresar un correo"
-                )
-
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            authState = authState.copy(error = "Correo no válido")
             return
-
         }
-
-        if (
-            password.length < 6
-        ) {
-
-            authState =
-                authState.copy(
-                    error =
-                        "La contraseña debe tener al menos 6 caracteres"
-                )
-
+        if (password.length < 6) {
+            authState = authState.copy(error = "La contraseña debe tener al menos 6 caracteres")
             return
-
         }
 
-        registerUseCase.execute(
+        authState = authState.copy(isLoading = true, error = null)
 
-            email,
-
-            password
-
-        ) {
-
-            authState =
-                authState.copy(
-
-                    isAuthenticated = it,
-
-                    error =
-                        if (it)
-                            null
-                        else
-                            "No fue posible registrar la cuenta"
-
-                )
-
+        registerUseCase.execute(email, password, name.trim(), phone.trim()) { result ->
+            authState = result.fold(
+                onSuccess = { authState.copy(isLoading = false, isAuthenticated = true, error = null) },
+                onFailure = { authState.copy(isLoading = false, error = errorMessage(it)) }
+            )
         }
+    }
 
+    private fun errorMessage(e: Throwable) = when (e) {
+        is FirebaseAuthWeakPasswordException -> "La contraseña es muy débil"
+        is FirebaseAuthUserCollisionException -> "Ese correo ya está registrado"
+        is FirebaseAuthInvalidCredentialsException -> "Correo no válido"
+        is FirebaseNetworkException -> "Sin conexión a internet"
+        else -> "No fue posible registrar la cuenta"
     }
 }
