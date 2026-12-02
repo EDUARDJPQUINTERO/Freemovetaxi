@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.height
 
 import androidx.compose.runtime.Composable
 
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.google.android.gms.maps.model.CameraPosition
@@ -49,9 +50,9 @@ fun RealMapCard(
     ) {
 
         Marker(
-            state = MarkerState(
-                position = singapore
-            ),
+            state = remember(singapore) {
+                MarkerState(position = singapore)
+            },
             title = "Ubicación actual"
         )
 
