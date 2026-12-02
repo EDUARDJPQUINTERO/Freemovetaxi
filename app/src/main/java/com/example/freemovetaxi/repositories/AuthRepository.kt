@@ -1,5 +1,6 @@
 package com.example.freemovetaxi.repositories
 
+import com.example.freemovetaxi.data.models.RegisterData
 import com.example.freemovetaxi.data.models.UserProfile
 import com.example.freemovetaxi.data.network.AuthService
 
@@ -32,15 +33,8 @@ class AuthRepository(
 
     }
 
-    fun register(
-        email: String,
-        password: String,
-        name: String,
-        phone: String,
-        onResult: (Result<Unit>) -> Unit
-    ) {
-        authService.register(email, password, name, phone, onResult)
-    }
+    fun register(data: RegisterData, onResult: (Result<Unit>) -> Unit) =
+        authService.register(data, onResult)
     fun getProfile(onResult: (Result<UserProfile>) -> Unit) =
         authService.getProfile(onResult)
     fun hasSession() =

@@ -1,109 +1,62 @@
 package com.example.freemovetaxi.viewmodels
 
-import androidx.compose.runtime.*
-
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import com.example.freemovetaxi.data.models.Trip
+import com.example.freemovetaxi.data.models.TripMessage
+import com.example.freemovetaxi.data.network.TripService
+import com.google.firebase.firestore.ListenerRegistration
 
-import com.example.freemovetaxi.data.models.MessageModel
-import com.example.freemovetaxi.usecases.LoadMessagesUseCase
-import com.example.freemovetaxi.usecases.SendMessageUseCase
+class ChatViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 
-import com.example.freemovetaxi.viewmodels.states.ChatUiState
+    private val tripId: String = savedStateHandle.get<String>("tripId").orEmpty()
+    private val service = TripService()
+    private val listeners = mutableListOf<ListenerRegistration>()
 
-class ChatViewModel : ViewModel() {
+    val myUid: String = service.uid
 
-    private val sendMessageUseCase =
-        SendMessageUseCase()
+    var messages by mutableStateOf<List<TripMessage>>(emptyList())
+        private set
 
-    private val loadMessagesUseCase =
-        LoadMessagesUseCase()
+    var currentMessage by mutableStateOf("")
+        private set
 
-    var chatState by mutableStateOf(
-        ChatUiState()
-    )
+    var canSend by mutableStateOf(false)
+        private set
+
+    var title by mutableStateOf("")
+        private set
+
+    var error by mutableStateOf<String?>(null)
         private set
 
     init {
-
-        loadInitialMessages()
-
+        listeners += service.observeTrip(tripId) { trip ->
+            if (trip != null) {
+                canSend = trip.isActive
+                title = if (myUid == trip.passengerUid) trip.driverName else trip.passengerName
+            }
+        }
+        listeners += service.observeMessages(tripId) { messages = it }
     }
-    fun updateMessage(
-        value: String
-    ) {
 
-        chatState =
-            chatState.copy(
-                currentMessage = value
-            )
-
+    fun updateMessage(value: String) {
+        currentMessage = value
     }
 
     fun sendMessage() {
-
-        if (
-            chatState.currentMessage.isBlank()
-        ) return
-
-        val message =
-
-            MessageModel(
-
-                id =
-                    System.currentTimeMillis()
-                        .toString(),
-
-                senderId = "USER001",
-
-                receiverId = "DRIVER001",
-
-                message =
-                    chatState.currentMessage,
-
-                timestamp =
-                    System.currentTimeMillis()
-
-            )
-
-        sendMessageUseCase.execute(
-            message
-        )
-
-        chatState =
-            chatState.copy(
-                messages =
-                    loadMessagesUseCase.execute(),
-
-                currentMessage = ""
-            )
-
+        val text = currentMessage.trim()
+        if (text.isEmpty() || !canSend) return
+        currentMessage = ""
+        service.sendMessage(tripId, text) { result ->
+            result.onFailure { error = "No se pudo enviar el mensaje" }
+        }
     }
-    private fun loadInitialMessages() {
 
-        chatState =
-            chatState.copy(
-
-                messages = listOf(
-
-                    MessageModel(
-
-                        id = "1",
-
-                        senderId = "DRIVER001",
-
-                        receiverId = "USER001",
-
-                        message =
-                            "Hola, voy en camino.",
-
-                        timestamp =
-                            System.currentTimeMillis()
-
-                    )
-
-                )
-
-            )
-
+    override fun onCleared() {
+        listeners.forEach { it.remove() }
     }
 }

@@ -16,9 +16,13 @@ class SessionViewModel : ViewModel() {
     var profile by mutableStateOf(UserProfile())
         private set
 
+    var isLoaded by mutableStateOf(false)
+        private set
+
     init {
         getProfileUseCase.execute { result ->
             result.onSuccess { profile = it }
+            isLoaded = true
         }
     }
 

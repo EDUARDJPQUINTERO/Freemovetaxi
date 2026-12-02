@@ -1,7 +1,9 @@
 package com.example.freemovetaxi.data.network
 
 import android.util.Log
+import com.example.freemovetaxi.data.models.RegisterData
 import com.example.freemovetaxi.data.models.UserProfile
+import com.example.freemovetaxi.data.models.Trip
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FieldValue
@@ -26,27 +28,43 @@ class AuthService(
             }
     }
 
-    fun register(
-        email: String,
-        password: String,
-        name: String,
-        phone: String,
-        onResult: (Result<Unit>) -> Unit
-    ) {
-        auth.createUserWithEmailAndPassword(email, password)
+    fun register(data: RegisterData, onResult: (Result<Unit>) -> Unit) {
+        auth.createUserWithEmailAndPassword(data.email, data.password)
             .addOnSuccessListener { result ->
                 val uid = result.user?.uid
                 if (uid == null) {
                     onResult(Result.failure(IllegalStateException("Usuario sin uid")))
                     return@addOnSuccessListener
                 }
-                val profile = mapOf(
-                    "name" to name,
-                    "phone" to phone,
-                    "email" to email,
+
+                val profile = mutableMapOf<String, Any>(
+                    "name" to data.name,
+                    "phone" to data.phone,
+                    "email" to data.email,
+                    "role" to if (data.isDriver) UserProfile.ROLE_DRIVER else UserProfile.ROLE_PASSENGER,
                     "createdAt" to FieldValue.serverTimestamp()
                 )
-                db.collection("users").document(uid).set(profile)
+                if (data.isDriver) {
+                    profile["license"] = data.license
+                    profile["plate"] = data.plate
+                    profile["vehicle"] = data.vehicle
+                }
+
+                val batch = db.batch()
+                batch.set(db.collection("users").document(uid), profile)
+                if (data.isDriver) {
+                    batch.set(
+                        db.collection("drivers").document(uid),
+                        mapOf(
+                            "name" to data.name,
+                            "vehicle" to data.vehicle,
+                            "plate" to data.plate,
+                            "available" to true,
+                            "rating" to 5.0
+                        )
+                    )
+                }
+                batch.commit()
                     .addOnSuccessListener { onResult(Result.success(Unit)) }
                     .addOnFailureListener {
                         Log.e("AuthService", "Firestore falló", it)
@@ -58,6 +76,7 @@ class AuthService(
                 onResult(Result.failure(it))
             }
     }
+
     fun getProfile(onResult: (Result<UserProfile>) -> Unit) {
         val user = auth.currentUser
         if (user == null) {
@@ -69,9 +88,14 @@ class AuthService(
                 onResult(
                     Result.success(
                         UserProfile(
+                            uid = user.uid,
                             name = doc.getString("name").orEmpty(),
                             email = doc.getString("email") ?: user.email.orEmpty(),
-                            phone = doc.getString("phone").orEmpty()
+                            phone = doc.getString("phone").orEmpty(),
+                            role = doc.getString("role") ?: UserProfile.ROLE_PASSENGER,
+                            license = doc.getString("license").orEmpty(),
+                            plate = doc.getString("plate").orEmpty(),
+                            vehicle = doc.getString("vehicle").orEmpty()
                         )
                     )
                 )

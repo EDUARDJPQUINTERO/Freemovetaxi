@@ -50,6 +50,9 @@ fun RegisterScreen(
     var plate by remember {
         mutableStateOf("")
     }
+    var vehicle by remember {
+        mutableStateOf("")
+    }
 
     LaunchedEffect(
         registerViewModel
@@ -249,7 +252,13 @@ fun RegisterScreen(
             )
 
         }
-
+        Spacer(modifier = Modifier.height(12.dp))
+        OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = vehicle,
+            onValueChange = { vehicle = it },
+            label = { Text("Vehículo (marca y modelo)") }
+        )
         registerViewModel.authState.error?.let { errorMessage ->
             Spacer(
                 modifier = Modifier.height(12.dp)
@@ -268,7 +277,7 @@ fun RegisterScreen(
             text = "Registrarse"
         ) {
 
-            registerViewModel.register()
+            registerViewModel.register(isDriver, license, plate, vehicle)
 
         }
 

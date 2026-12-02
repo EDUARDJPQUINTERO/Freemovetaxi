@@ -4,6 +4,7 @@ import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 
 import android.util.Patterns
+import com.example.freemovetaxi.data.models.RegisterData
 import com.example.freemovetaxi.usecases.RegisterUseCase
 import com.example.freemovetaxi.viewmodels.states.AuthUiState
 import com.google.firebase.FirebaseNetworkException
@@ -57,10 +58,14 @@ class RegisterViewModel : ViewModel() {
         phone = value
     }
 
-    fun register() {
+    fun register(isDriver: Boolean, license: String, plate: String, vehicle: String) {
         if (authState.isLoading) return
 
-        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+        if (name.isBlank()) {
+            authState = authState.copy(error = "Ingresa tu nombre")
+            return
+        }
+        if (!Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()) {
             authState = authState.copy(error = "Correo no válido")
             return
         }
@@ -68,10 +73,31 @@ class RegisterViewModel : ViewModel() {
             authState = authState.copy(error = "La contraseña debe tener al menos 6 caracteres")
             return
         }
+        if (isDriver) {
+            if (license.isBlank() || vehicle.isBlank()) {
+                authState = authState.copy(error = "Completa licencia y vehículo")
+                return
+            }
+            if (!plate.trim().matches(Regex("^[A-Za-z]{3}\\d{3}$"))) {
+                authState = authState.copy(error = "Placa no válida (ejemplo: ABC123)")
+                return
+            }
+        }
 
         authState = authState.copy(isLoading = true, error = null)
 
-        registerUseCase.execute(email, password, name.trim(), phone.trim()) { result ->
+        val data = RegisterData(
+            email = email.trim(),
+            password = password,
+            name = name.trim(),
+            phone = phone.trim(),
+            isDriver = isDriver,
+            license = license.trim(),
+            plate = plate.trim().uppercase(),
+            vehicle = vehicle.trim()
+        )
+
+        registerUseCase.execute(data) { result ->
             authState = result.fold(
                 onSuccess = { authState.copy(isLoading = false, isAuthenticated = true, error = null) },
                 onFailure = { authState.copy(isLoading = false, error = errorMessage(it)) }
