@@ -21,6 +21,7 @@ import com.example.freemovetaxi.navigation.Routes
 import com.example.freemovetaxi.viewmodels.HomeViewModel
 
 import com.example.freemovetaxi.views.components.DriverCard
+import com.example.freemovetaxi.views.components.FakeMapCard
 import com.example.freemovetaxi.views.components.InfoCard
 import com.example.freemovetaxi.views.components.TaxiButton
 import com.example.freemovetaxi.views.components.RealMapCard

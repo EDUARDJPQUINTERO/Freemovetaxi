@@ -71,7 +71,7 @@ class HomeViewModel : ViewModel() {
 
         calculateTrip()
 
-        requestTrip()
+
 
 
     }

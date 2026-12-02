@@ -2,7 +2,7 @@ package com.example.freemovetaxi.data.network
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
-
+import android.util.Log
 class AuthService {
 
     private val auth =
