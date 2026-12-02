@@ -10,8 +10,9 @@ object Routes {
 
     const val HOME = "home"
 
-    const val CHAT = "chat"
-
     const val PROFILE = "profile"
 
+    const val CHAT = "chat/{tripId}"
+
+    fun chat(tripId: String) = "chat/$tripId"
 }

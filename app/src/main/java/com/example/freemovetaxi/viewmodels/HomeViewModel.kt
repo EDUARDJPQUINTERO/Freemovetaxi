@@ -12,12 +12,32 @@ import com.example.freemovetaxi.viewmodels.states.DriverUiState
 import com.example.freemovetaxi.viewmodels.states.FareUiState
 import com.example.freemovetaxi.viewmodels.states.MapUiState
 
+data class Destination(
+    val name: String,
+    val lat: Double,
+    val lng: Double,
+    val isAirport: Boolean = false
+)
+
 class HomeViewModel : ViewModel() {
 
     private val calculateFareUseCase = CalculateFareUseCase()
     private val surchargeUseCase = ApplySurchargeUseCase()
     private val routeUseCase = CalculateRouteUseCase()
     private val tripService = TripService()
+
+    private val originLat = 4.60971
+    private val originLng = -74.08175
+
+    val destinations = listOf(
+        Destination("Chapinero", 4.6486, -74.0628),
+        Destination("Parque de la 93", 4.6761, -74.0483),
+        Destination("Usaquén", 4.710989, -74.072092),
+        Destination("Aeropuerto El Dorado", 4.7016, -74.1469, isAirport = true)
+    )
+
+    var destination by mutableStateOf<Destination?>(null)
+        private set
 
     var requestError by mutableStateOf<String?>(null)
         private set
@@ -31,12 +51,14 @@ class HomeViewModel : ViewModel() {
     var mapState by mutableStateOf(MapUiState())
         private set
 
-    init {
+    fun selectDestination(d: Destination) {
+        destination = d
+        requestError = null
+        calculateTrip(d)
         loadDriver()
-        calculateTrip()
     }
 
-    fun loadDriver() {
+    private fun loadDriver() {
         tripService.findAvailableDriver { result ->
             result.onSuccess { driver ->
                 driverState =
@@ -59,26 +81,12 @@ class HomeViewModel : ViewModel() {
         }
     }
 
-    fun requestTrip(passengerName: String) {
-        if (!driverState.available) return
-        requestError = null
-        tripService.requestTrip(
-            passengerName = passengerName,
-            driverUid = driverState.uid,
-            driverName = driverState.name,
-            route = "Centro → Usaquén", // provisional, hasta tener el algoritmo de ruta
-            fare = fareState.finalFare.toLong()
-        ) { result ->
-            result.onFailure { requestError = "No se pudo solicitar el viaje" }
-        }
-    }
-
-    fun calculateTrip() {
+    private fun calculateTrip(d: Destination) {
         val distance = routeUseCase.execute(
-            originLat = 4.60971,
-            originLng = -74.08175,
-            destinationLat = 4.710989,
-            destinationLng = -74.072092
+            originLat = originLat,
+            originLng = originLng,
+            destinationLat = d.lat,
+            destinationLng = d.lng
         )
 
         val baseFare = calculateFareUseCase.execute(
@@ -88,8 +96,8 @@ class HomeViewModel : ViewModel() {
 
         val finalFare = surchargeUseCase.execute(
             baseFare = baseFare,
-            airport = false,
-            night = true,
+            airport = d.isAirport,
+            night = true, // provisional
             doorToDoor = false
         )
 
@@ -97,7 +105,28 @@ class HomeViewModel : ViewModel() {
             distanceMeters = distance,
             baseFare = baseFare,
             finalFare = finalFare,
+            airportSurcharge = d.isAirport,
             nightSurcharge = true
         )
+    }
+
+    fun requestTrip(passengerName: String) {
+        val d = destination ?: return
+        if (!driverState.available) return
+        requestError = null
+        tripService.requestTrip(
+            passengerName = passengerName,
+            driverUid = driverState.uid,
+            driverName = driverState.name,
+            route = "Centro → ${d.name}",
+            fare = fareState.finalFare.toLong()
+        ) { result ->
+            result.onSuccess {
+                destination = null
+                driverState = DriverUiState()
+                fareState = FareUiState()
+            }
+            result.onFailure { requestError = "No se pudo solicitar el viaje" }
+        }
     }
 }

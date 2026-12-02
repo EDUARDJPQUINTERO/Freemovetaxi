@@ -24,21 +24,21 @@ import com.example.freemovetaxi.viewmodels.ChatViewModel
 import com.example.freemovetaxi.views.theme.TaxiBackground
 import com.example.freemovetaxi.views.theme.TaxiBlack
 import com.example.freemovetaxi.views.theme.TaxiYellow
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
-// Debe coincidir con el senderId que usa ChatViewModel al enviar
-private const val MY_SENDER_ID = "USER001"
+private val timeFormat = SimpleDateFormat("dd/MM HH:mm", Locale("es", "CO"))
 
 @Composable
-fun ChatScreen(
-    navController: NavController
-) {
-    val chatViewModel: ChatViewModel = viewModel()
-    val chatState = chatViewModel.chatState
+fun ChatScreen(navController: NavController) {
+
+    val vm: ChatViewModel = viewModel()
     val listState = rememberLazyListState()
 
-    LaunchedEffect(chatState.messages.size) {
-        if (chatState.messages.isNotEmpty()) {
-            listState.animateScrollToItem(chatState.messages.lastIndex)
+    LaunchedEffect(vm.messages.size) {
+        if (vm.messages.isNotEmpty()) {
+            listState.animateScrollToItem(vm.messages.lastIndex)
         }
     }
 
@@ -56,26 +56,30 @@ fun ChatScreen(
         }
 
         Text(
-            text = "Chat con el conductor",
+            text = if (vm.title.isBlank()) "Chat del viaje" else "Chat con ${vm.title}",
             style = MaterialTheme.typography.headlineSmall
         )
+
+        if (!vm.canSend) {
+            Text(
+                text = "Viaje cerrado: solo lectura",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
 
         Spacer(modifier = Modifier.height(12.dp))
 
         LazyColumn(
             state = listState,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(chatState.messages) { message ->
-                val isMine = message.senderId == MY_SENDER_ID
+            items(vm.messages, key = { it.id }) { message ->
+                val isMine = message.senderId == vm.myUid
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement =
-                        if (isMine) Arrangement.End else Arrangement.Start
+                    horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start
                 ) {
                     Card(
                         modifier = Modifier.widthIn(max = 280.dp),
@@ -87,42 +91,53 @@ fun ChatScreen(
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(
-                                text = if (isMine) "Pasajero" else "Conductor",
+                                text = if (isMine) "Tú" else vm.title,
                                 style = MaterialTheme.typography.labelSmall
                             )
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text(message.message)
+                            Text(message.text)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = timeFormat.format(Date(message.createdAt)),
+                                style = MaterialTheme.typography.labelSmall
+                            )
                         }
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        vm.error?.let {
+            Text(text = it, color = MaterialTheme.colorScheme.error)
+        }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            OutlinedTextField(
-                modifier = Modifier.weight(1f),
-                value = chatState.currentMessage,
-                onValueChange = { chatViewModel.updateMessage(it) },
-                label = { Text("Escribe un mensaje") },
-                maxLines = 3
-            )
+        if (vm.canSend) {
+            Spacer(modifier = Modifier.height(8.dp))
 
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Button(
-                onClick = { chatViewModel.sendMessage() },
-                enabled = chatState.currentMessage.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = TaxiYellow,
-                    contentColor = TaxiBlack
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Enviar")
+                OutlinedTextField(
+                    modifier = Modifier.weight(1f),
+                    value = vm.currentMessage,
+                    onValueChange = { vm.updateMessage(it) },
+                    label = { Text("Escribe un mensaje") },
+                    maxLines = 3
+                )
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Button(
+                    onClick = { vm.sendMessage() },
+                    enabled = vm.currentMessage.isNotBlank(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = TaxiYellow,
+                        contentColor = TaxiBlack
+                    )
+                ) {
+                    Text("Enviar")
+                }
             }
         }
     }

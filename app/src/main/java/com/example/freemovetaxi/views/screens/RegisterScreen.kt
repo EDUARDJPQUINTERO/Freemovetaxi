@@ -232,6 +232,13 @@ fun RegisterScreen(
                     Text("Número de licencia")
                 }
             )
+            Spacer(modifier = Modifier.height(12.dp))
+            OutlinedTextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = vehicle,
+                onValueChange = { vehicle = it },
+                label = { Text("Vehículo (marca y modelo)") }
+            )
 
             Spacer(
                 modifier = Modifier.height(12.dp)
@@ -252,13 +259,7 @@ fun RegisterScreen(
             )
 
         }
-        Spacer(modifier = Modifier.height(12.dp))
-        OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
-            value = vehicle,
-            onValueChange = { vehicle = it },
-            label = { Text("Vehículo (marca y modelo)") }
-        )
+
         registerViewModel.authState.error?.let { errorMessage ->
             Spacer(
                 modifier = Modifier.height(12.dp)
