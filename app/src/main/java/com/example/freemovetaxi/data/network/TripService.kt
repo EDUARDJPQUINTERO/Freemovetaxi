@@ -4,12 +4,11 @@ import android.util.Log
 import com.example.freemovetaxi.data.models.DriverInfo
 import com.example.freemovetaxi.data.models.Trip
 import com.example.freemovetaxi.data.models.TripMessage
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
-import com.google.firebase.auth.FirebaseAuth
-
 
 class TripService(
     private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
@@ -67,15 +66,15 @@ class TripService(
             "createdAt" to FieldValue.serverTimestamp()
         )
         ref.set(data)
-            .addOnSuccessListener { onResult(Result.success(ref.id)) }
+            .addOnSuccessListener {
+                onResult(Result.success(ref.id))
+            }
             .addOnFailureListener {
                 Log.e(tag, "requestTrip falló", it)
                 onResult(Result.failure(it))
             }
     }
 
-    // Todos los viajes donde participo (como pasajero o conductor), más recientes primero.
-    // Se ordena en el cliente para no necesitar un índice compuesto.
     fun observeMyTrips(onChange: (List<Trip>) -> Unit): ListenerRegistration =
         db.collection("trips")
             .whereArrayContains("participants", uid)
@@ -104,30 +103,37 @@ class TripService(
     fun updateStatus(tripId: String, status: String) {
         db.collection("trips").document(tripId)
             .update("status", status)
+            .addOnSuccessListener {
+                db.collection("trips").document(tripId).get().addOnSuccessListener { doc ->
+                    val driverUid = doc.getString("driverUid")
+                    if (!driverUid.isNullOrEmpty()) {
+                        val isAvailable = status == Trip.STATUS_COMPLETED || status == Trip.STATUS_CANCELLED
+                        db.collection("drivers").document(driverUid).update("available", isAvailable)
+                    }
+                }
+            }
             .addOnFailureListener { Log.e(tag, "updateStatus falló", it) }
     }
 
     fun observeMessages(tripId: String, onChange: (List<TripMessage>) -> Unit): ListenerRegistration =
         db.collection("trips").document(tripId).collection("messages")
-            .orderBy("createdAt")
             .addSnapshotListener { snap, e ->
                 if (e != null) {
                     Log.e(tag, "observeMessages falló", e)
                     return@addSnapshotListener
                 }
-                onChange(
-                    snap?.documents.orEmpty().map {
-                        TripMessage(
-                            id = it.id,
-                            senderId = it.getString("senderId").orEmpty(),
-                            text = it.getString("text").orEmpty(),
-                            createdAt = it.getTimestamp(
-                                "createdAt",
-                                DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
-                            )?.toDate()?.time ?: 0L
-                        )
-                    }
-                )
+                val list = snap?.documents.orEmpty().map {
+                    TripMessage(
+                        id = it.id,
+                        senderId = it.getString("senderId").orEmpty(),
+                        text = it.getString("text").orEmpty(),
+                        createdAt = it.getTimestamp(
+                            "createdAt",
+                            DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
+                        )?.toDate()?.time ?: 0L
+                    )
+                }.sortedBy { it.createdAt }
+                onChange(list)
             }
 
     fun sendMessage(tripId: String, text: String, onResult: (Result<Unit>) -> Unit) {

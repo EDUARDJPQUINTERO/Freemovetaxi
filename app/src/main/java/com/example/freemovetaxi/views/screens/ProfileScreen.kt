@@ -11,11 +11,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.example.freemovetaxi.viewmodels.ProfileViewModel
 import com.example.freemovetaxi.viewmodels.SessionViewModel
+import com.example.freemovetaxi.viewmodels.TripsViewModel
 import com.example.freemovetaxi.views.theme.TaxiBackground
 import com.example.freemovetaxi.views.theme.TaxiYellow
 
@@ -23,10 +24,10 @@ import com.example.freemovetaxi.views.theme.TaxiYellow
 fun ProfileScreen(
     navController: NavController
 ) {
-    val profileViewModel: ProfileViewModel = viewModel()
     val sessionViewModel: SessionViewModel = viewModel()
+    val tripsViewModel: TripsViewModel = viewModel()
     val user = sessionViewModel.profile
-    val driver = profileViewModel.profileState
+    val myTrips = tripsViewModel.trips
 
     Column(
         modifier = Modifier
@@ -43,7 +44,8 @@ fun ProfileScreen(
 
         Text(
             text = "Mi cuenta",
-            style = MaterialTheme.typography.headlineSmall
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -53,39 +55,41 @@ fun ProfileScreen(
             colors = CardDefaults.cardColors(containerColor = TaxiYellow)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("Nombre: ${user.name.ifBlank { "—" }}")
+                Text(
+                    text = "Nombre: ${user.name.ifBlank { "—" }}",
+                    fontWeight = FontWeight.SemiBold
+                )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text("Correo: ${user.email.ifBlank { "—" }}")
                 Spacer(modifier = Modifier.height(6.dp))
                 Text("Teléfono: ${user.phone.ifBlank { "—" }}")
+                Spacer(modifier = Modifier.height(6.dp))
+                Text("Rol: ${if (user.isDriver) "Conductor" else "Pasajero"}")
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        if (user.isDriver) {
+            Spacer(modifier = Modifier.height(20.dp))
 
-        Text(
-            text = "Datos del conductor",
-            style = MaterialTheme.typography.titleMedium
-        )
+            Text(
+                text = "Datos del conductor",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
 
-        Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = TaxiYellow)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("Nombre: ${driver.name}")
-                Spacer(modifier = Modifier.height(6.dp))
-                Text("Calificación: ${driver.rating} ★")
-                Spacer(modifier = Modifier.height(6.dp))
-                Text("Licencia: ${driver.licenseStatus}")
-                Spacer(modifier = Modifier.height(6.dp))
-                Text("Permisos: ${driver.permissions}")
-                Spacer(modifier = Modifier.height(6.dp))
-                Text("Vehículo: ${driver.vehicle}")
-                Spacer(modifier = Modifier.height(6.dp))
-                Text("Placa: ${driver.plate}")
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = TaxiYellow)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Licencia: ${user.license.ifBlank { "Registrada" }}")
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text("Vehículo: ${user.vehicle.ifBlank { "Registrado" }}")
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text("Placa: ${user.plate.ifBlank { "—" }}")
+                }
             }
         }
 
@@ -93,22 +97,48 @@ fun ProfileScreen(
 
         Text(
             text = "Historial de viajes",
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        profileViewModel.tripHistory.forEach { trip ->
+        if (myTrips.isEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = TaxiYellow)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(trip.route)
-                    Text(trip.fare)
+                Box(modifier = Modifier.padding(16.dp)) {
+                    Text("No tienes viajes registrados aún.")
                 }
             }
-            Spacer(modifier = Modifier.height(10.dp))
+        } else {
+            myTrips.forEach { trip ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = TaxiYellow)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "Ruta: ${trip.route}",
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = if (user.isDriver) "Pasajero: ${trip.passengerName.ifBlank { "Sin nombre" }}"
+                            else "Conductor: ${trip.driverName.ifBlank { "Sin asignar" }}"
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(text = "Estado: ${trip.statusLabel()}")
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Tarifa: ${trip.estimatedFare} COP",
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+            }
         }
     }
 }

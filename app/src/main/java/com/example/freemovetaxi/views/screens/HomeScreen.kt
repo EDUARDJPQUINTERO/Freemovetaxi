@@ -1,22 +1,16 @@
 package com.example.freemovetaxi.views.screens
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.freemovetaxi.data.models.Trip
@@ -26,12 +20,9 @@ import com.example.freemovetaxi.viewmodels.HomeViewModel
 import com.example.freemovetaxi.viewmodels.SessionViewModel
 import com.example.freemovetaxi.viewmodels.TripsViewModel
 import com.example.freemovetaxi.viewmodels.states.MapUiState
-import com.example.freemovetaxi.views.components.DriverCard
-import com.example.freemovetaxi.views.components.HomeTopBar
-import com.example.freemovetaxi.views.components.InfoCard
-import com.example.freemovetaxi.views.components.RealMapCard
-import com.example.freemovetaxi.views.components.TaxiButton
+import com.example.freemovetaxi.views.components.*
 import com.example.freemovetaxi.views.theme.TaxiBlack
+import com.example.freemovetaxi.views.theme.TaxiYellow
 
 @Composable
 fun HomeScreen(navController: NavController) {
@@ -56,9 +47,13 @@ fun HomeScreen(navController: NavController) {
     ) { padding ->
         when {
             !session.isLoaded -> Box(
-                modifier = Modifier.fillMaxSize().padding(padding),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
                 contentAlignment = Alignment.Center
-            ) { CircularProgressIndicator() }
+            ) {
+                CircularProgressIndicator(color = TaxiYellow)
+            }
 
             session.profile.isDriver -> DriverContent(
                 navController, tripsViewModel, Modifier.padding(padding)
@@ -89,7 +84,12 @@ private fun PassengerContent(
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
-        Text(text = "Tu movilidad segura", color = TaxiBlack)
+        Text(
+            text = "Tu movilidad rápida y segura",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = TaxiBlack
+        )
 
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -98,7 +98,7 @@ private fun PassengerContent(
             longitude = homeViewModel.mapState.longitude
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         if (trip != null) {
             InfoCard(
@@ -109,9 +109,9 @@ private fun PassengerContent(
                         "Tarifa: ${trip.estimatedFare} COP"
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            TaxiButton(text = "Abrir chat") {
+            TaxiButton(text = "Abrir chat del viaje") {
                 navController.navigate(Routes.chat(trip.id))
             }
 
@@ -123,11 +123,12 @@ private fun PassengerContent(
             }
         } else {
             Text(
-                text = "¿A dónde vas?",
-                style = MaterialTheme.typography.titleMedium
+                text = "¿A dónde deseas ir hoy?",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -137,21 +138,26 @@ private fun PassengerContent(
                     FilterChip(
                         selected = destination == d,
                         onClick = { homeViewModel.selectDestination(d) },
-                        label = { Text(d.name) }
+                        label = { Text(d.name, fontWeight = FontWeight.SemiBold) },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = TaxiYellow,
+                            selectedLabelColor = TaxiBlack
+                        )
                     )
                 }
             }
 
             if (destination != null) {
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 InfoCard(
-                    title = "Tarifa estimada",
+                    title = "Tarifa Estimada",
                     content = "${homeViewModel.fareState.finalFare} COP\n" +
-                            "${homeViewModel.fareState.distanceMeters.toInt()} m"
+                            "Distancia: ${(homeViewModel.fareState.distanceMeters / 1000).let { "%.1f".format(it) }} km"
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 if (homeViewModel.driverState.available) {
                     DriverCard(
@@ -161,19 +167,29 @@ private fun PassengerContent(
                         vehicle = homeViewModel.driverState.vehicle
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
 
-                    TaxiButton(text = "Solicitar viaje") {
+                    TaxiButton(text = "Solicitar Viaje Ahora") {
                         homeViewModel.requestTrip(profile.name)
                     }
                 } else {
-                    Text("No hay conductores disponibles por ahora")
+                    ElevatedCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Box(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                text = "Buscando conductores disponibles...",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
             }
         }
 
         homeViewModel.requestError?.let {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
             Text(text = it, color = MaterialTheme.colorScheme.error)
         }
     }
@@ -195,40 +211,61 @@ private fun DriverContent(
     ) {
         val map = MapUiState()
         RealMapCard(latitude = map.latitude, longitude = map.longitude)
-        Spacer(modifier = Modifier.height(12.dp))
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         Text(
             text = "Solicitudes y viajes activos",
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
         if (active.isEmpty()) {
-            Text("No tienes viajes activos. Las solicitudes nuevas aparecerán aquí.")
+            ElevatedCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Box(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "No tienes viajes activos por el momento. Las nuevas solicitudes de pasajeros aparecerán aquí.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
         }
 
         active.forEach { trip ->
-            Card(
+            ElevatedCard(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.elevatedCardColors(
                     containerColor = MaterialTheme.colorScheme.surface
-                )
+                ),
+                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = "Pasajero: ${trip.passengerName}",
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium
                     )
-                    Text(trip.route)
-                    Text("${trip.estimatedFare} COP · ${trip.statusLabel()}")
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(text = "Ruta: ${trip.route}")
+                    Text(
+                        text = "${trip.estimatedFare} COP · ${trip.statusLabel()}",
+                        fontWeight = FontWeight.SemiBold,
+                        color = TaxiBlack
+                    )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     when (trip.status) {
-                        Trip.STATUS_REQUESTED -> TaxiButton(text = "Aceptar") {
+                        Trip.STATUS_REQUESTED -> TaxiButton(text = "Aceptar solicitud") {
                             trips.updateStatus(trip.id, Trip.STATUS_ACCEPTED)
                         }
-                        Trip.STATUS_ACCEPTED -> TaxiButton(text = "Iniciar viaje") {
+                        Trip.STATUS_ACCEPTED -> TaxiButton(text = "Iniciar recorrido") {
                             trips.updateStatus(trip.id, Trip.STATUS_IN_PROGRESS)
                         }
                         Trip.STATUS_IN_PROGRESS -> TaxiButton(text = "Finalizar viaje") {
@@ -238,7 +275,7 @@ private fun DriverContent(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    TaxiButton(text = "Abrir chat") {
+                    TaxiButton(text = "Abrir chat del viaje") {
                         navController.navigate(Routes.chat(trip.id))
                     }
 
